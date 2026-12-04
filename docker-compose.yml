@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: soundwave-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-soundwave}
+      POSTGRES_USER: ${DB_USERNAME:-soundwave}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-soundwave}
+    ports:
+      - "5432:5432"
+    volumes:
+      - soundwave_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-soundwave} -d ${DB_NAME:-soundwave}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  soundwave_pgdata:

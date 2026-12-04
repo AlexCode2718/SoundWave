@@ -1,0 +1,39 @@
+# Java / Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Vaadin / frontend
+web-client/src/main/resources/vaadin-static/
+web-client/src/main/frontend/generated/
+node/
+.webdevtools.json
+vite.generated.ts
+types.d.ts
+pnpm-lock.yaml
+pnpmfile.cjs
+package.json
+package-lock.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Загруженные пользователем файлы (backend)
+uploads/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Окружение
+.env
+
+# Временные файлы (тест загрузки больших файлов)
+web-client/src/main/frontend/test-big.png
