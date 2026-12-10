@@ -1,0 +1,761 @@
+/* ============================================================
+   SoundWave — глобальная тёмная тема (Spotify-подобная)
+   Подключается через @StyleSheet("context://css/app.css")
+   ============================================================ */
+
+:root {
+  --sw-bg: #0e0e11;
+  --sw-bg-soft: #131318;
+  --sw-card: #1a1a21;
+  --sw-card-hover: #232330;
+  --sw-border: #2b2b36;
+  --sw-text: #f2f2f5;
+  --sw-text-secondary: #a2a2ae;
+  --sw-accent: #1ed760;
+  --sw-accent-hover: #45e47d;
+  --sw-accent-contrast: #0c120e;
+  --sw-danger: #f0525f;
+  --sw-radius: 12px;
+  --sw-radius-small: 8px;
+
+  /* Перекраска Lumo-компонентов Vaadin в палитру SoundWave.
+     !important гарантирует приоритет над темами Lumo независимо
+     от порядка загрузки таблиц стилей. */
+  --lumo-base-color: #121216 !important;
+  --lumo-primary-color: #1ed760 !important;
+  --lumo-primary-color-50pct: rgba(30, 215, 96, 0.5) !important;
+  --lumo-primary-text-color: #1ed760 !important;
+  --lumo-primary-contrast-color: #0c120e !important;
+  --lumo-error-color: #f0525f !important;
+  --lumo-header-text-color: #f2f2f5 !important;
+  --lumo-body-text-color: #f2f2f5 !important;
+  --lumo-secondary-text-color: #a2a2ae !important;
+  --lumo-tertiary-text-color: #84848f !important;
+  --lumo-disabled-text-color: #5c5c66 !important;
+  --lumo-contrast-5pct: rgba(255, 255, 255, 0.05) !important;
+  --lumo-contrast-10pct: rgba(255, 255, 255, 0.1) !important;
+  --lumo-contrast-20pct: rgba(255, 255, 255, 0.2) !important;
+  --lumo-contrast-30pct: rgba(255, 255, 255, 0.3) !important;
+  --lumo-contrast-40pct: rgba(255, 255, 255, 0.4) !important;
+  --lumo-contrast-60pct: rgba(255, 255, 255, 0.6) !important;
+  --lumo-contrast-70pct: rgba(255, 255, 255, 0.7) !important;
+  --lumo-contrast-90pct: rgba(255, 255, 255, 0.9) !important;
+  --lumo-font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif !important;
+  --lumo-border-radius-m: 8px !important;
+  --lumo-border-radius-l: 12px !important;
+}
+
+/* Lumo-тёмный вариант объявляет свои переменные на тематическом
+   элементе (ближе к компонентам, чем :root) — переопределяем и там. */
+[theme~="dark"] {
+  --lumo-base-color: #121216 !important;
+  --lumo-primary-color: #1ed760 !important;
+  --lumo-primary-color-50pct: rgba(30, 215, 96, 0.5) !important;
+  --lumo-primary-text-color: #1ed760 !important;
+  --lumo-primary-contrast-color: #0c120e !important;
+  --lumo-header-text-color: #f2f2f5 !important;
+  --lumo-body-text-color: #f2f2f5 !important;
+  --lumo-secondary-text-color: #a2a2ae !important;
+  --lumo-tertiary-text-color: #84848f !important;
+  --lumo-contrast-5pct: rgba(255, 255, 255, 0.05) !important;
+  --lumo-contrast-10pct: rgba(255, 255, 255, 0.1) !important;
+  --lumo-contrast-20pct: rgba(255, 255, 255, 0.2) !important;
+  --lumo-contrast-30pct: rgba(255, 255, 255, 0.3) !important;
+  --lumo-contrast-40pct: rgba(255, 255, 255, 0.4) !important;
+  --lumo-contrast-60pct: rgba(255, 255, 255, 0.6) !important;
+  --lumo-contrast-70pct: rgba(255, 255, 255, 0.7) !important;
+  --lumo-contrast-90pct: rgba(255, 255, 255, 0.9) !important;
+}
+
+html {
+  background: var(--sw-bg);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--sw-bg);
+  color: var(--sw-text);
+  font-family: var(--lumo-font-family);
+}
+
+/* ---------- скроллбары ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3c3c48 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3c3c48;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4c4c5a;
+}
+
+/* ---------- типографика ---------- */
+h1, h2, h3 {
+  color: var(--sw-text);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sw-page-title {
+  font-size: 28px;
+  margin: 4px 0 12px;
+}
+
+.sw-section-title {
+  font-size: 20px;
+  margin: 18px 0 10px;
+}
+
+.sw-muted {
+  color: var(--sw-text-secondary);
+}
+
+/* ---------- ссылки и навигация ---------- */
+a {
+  color: var(--sw-text-secondary);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--sw-text);
+}
+
+.sw-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 24px;
+  background: rgba(14, 14, 17, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--sw-border);
+  flex-wrap: wrap;
+}
+
+.sw-logo {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--sw-text);
+  margin-right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sw-logo:hover {
+  color: var(--sw-accent);
+}
+
+.sw-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sw-accent);
+  color: var(--sw-accent-contrast);
+  font-size: 16px;
+}
+
+.sw-nav-link {
+  padding: 7px 13px;
+  border-radius: 999px;
+  color: var(--sw-text-secondary);
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sw-nav-link:hover {
+  background: var(--sw-card-hover);
+  color: var(--sw-text);
+}
+
+.sw-nav-link-active {
+  background: var(--sw-card-hover);
+  color: var(--sw-text);
+}
+
+.sw-topbar-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.sw-username {
+  font-weight: 600;
+  color: var(--sw-text);
+}
+
+.sw-role-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(30, 215, 96, 0.15);
+  color: var(--sw-accent);
+}
+
+/* ---------- контент ---------- */
+.sw-main-layout {
+  min-height: 100vh;
+  background: var(--sw-bg);
+}
+
+.sw-main-layout > .sw-view {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 24px 104px;
+  box-sizing: border-box;
+}
+
+.sw-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 24px 96px;
+  box-sizing: border-box;
+}
+
+/* ---------- карточки ---------- */
+.sw-card {
+  background: var(--sw-card);
+  border: 1px solid var(--sw-border);
+  border-radius: var(--sw-radius);
+  padding: 16px;
+  transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.sw-card:hover {
+  background: var(--sw-card-hover);
+}
+
+.sw-card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.sw-album-card {
+  width: 180px;
+  background: var(--sw-card);
+  border: 1px solid var(--sw-border);
+  border-radius: var(--sw-radius);
+  padding: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.sw-album-card:hover {
+  background: var(--sw-card-hover);
+  transform: translateY(-3px);
+}
+
+.sw-album-cover {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--sw-radius-small);
+  background: #26262e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  color: var(--sw-text-secondary);
+}
+
+.sw-album-title {
+  display: block;
+  font-weight: 700;
+  margin-top: 10px;
+  color: var(--sw-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sw-album-title:hover,
+.sw-album-card:hover .sw-album-title {
+  color: var(--sw-accent);
+}
+
+.sw-album-meta {
+  display: block;
+  font-size: 13px;
+  color: var(--sw-text-secondary);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- таблицы треков (крупный формат) ---------- */
+/* Каталог треков (/tracks): таблица в два раза короче прежней —
+   по длине остатка окна; прокручивается вся страница,
+   внутри таблицы остаётся свой скролл. */
+.sw-table-wrap {
+  height: calc(100vh - 430px);
+  min-height: 240px;
+  width: 100%;
+}
+
+/* на страницах альбома/плейлиста таблица треков не растянута flex-ом,
+   поэтому задаём ей вдвое увеличенную высоту вместо схлопывания */
+.sw-view:not(.sw-fill) .sw-track-table {
+  min-height: 840px;
+}
+
+.sw-track-table vaadin-grid-cell-content {
+  padding: 8px 8px;
+  font-size: 15px;
+}
+
+.sw-track-table vaadin-grid-cell-content vaadin-button {
+  font-size: 14px;
+  /* у Lumo у кнопок min-width 72px — из-за чего они не помещались
+     в узкие колонки действий и обрезались */
+  min-width: 0;
+}
+
+/* ---------- строки треков (крупный формат) ---------- */
+.sw-track-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--sw-radius-small);
+  transition: background 0.12s ease;
+}
+
+.sw-track-row:hover {
+  background: var(--sw-card);
+}
+
+.sw-track-row .sw-track-title {
+  font-size: 16px;
+}
+
+.sw-track-row .sw-track-meta {
+  font-size: 14px;
+}
+
+.sw-track-index {
+  width: 32px;
+  text-align: center;
+  color: var(--sw-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sw-track-title {
+  font-weight: 600;
+  color: var(--sw-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sw-track-meta {
+  font-size: 13px;
+  color: var(--sw-text-secondary);
+}
+
+/* ---------- формы (вертикальные контейнеры с растягиванием полей) ---------- */
+.sw-form > * {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ---------- кнопки ---------- */
+vaadin-button {
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.05s ease;
+}
+
+vaadin-button:active {
+  transform: scale(0.97);
+}
+
+.sw-btn-primary {
+  background: var(--sw-accent);
+  color: var(--sw-accent-contrast);
+}
+
+.sw-btn-primary:hover {
+  background: var(--sw-accent-hover);
+}
+
+.sw-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--sw-border);
+  color: var(--sw-text);
+}
+
+.sw-btn-ghost:hover {
+  background: var(--sw-card-hover);
+  border-color: #3c3c48;
+}
+
+.sw-btn-link {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--sw-accent);
+  padding: 4px 6px;
+  min-width: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.sw-btn-link:hover {
+  color: var(--sw-accent-hover);
+}
+
+/* ---------- плеер ---------- */
+.sw-player {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  min-height: 72px;
+  padding: 10px 24px;
+  box-sizing: border-box;
+  background: rgba(19, 19, 24, 0.97);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--sw-border);
+}
+
+.sw-player-title {
+  font-weight: 700;
+  color: var(--sw-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.sw-player-artist {
+  font-size: 12px;
+  color: var(--sw-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.sw-player-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sw-text);
+  font-size: 15px;
+  justify-content: center;
+}
+
+.sw-player-btn:hover {
+  background: var(--sw-card-hover);
+}
+
+.sw-player-play {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  background: var(--sw-text);
+  color: var(--sw-bg);
+  font-size: 16px;
+}
+
+.sw-player-play:hover {
+  background: var(--sw-accent);
+  color: var(--sw-accent-contrast);
+}
+
+.sw-player-time {
+  font-size: 12px;
+  color: var(--sw-text-secondary);
+  font-variant-numeric: tabular-nums;
+  min-width: 36px;
+  text-align: center;
+}
+
+.sw-player-progress {
+  flex-grow: 1;
+  min-width: 120px;
+  --vaadin-slider-track-height: 4px;
+}
+
+.sw-player-volume {
+  width: 90px;
+  --vaadin-slider-track-height: 4px;
+}
+
+.sw-player-volume-icon {
+  font-size: 15px;
+  cursor: default;
+}
+
+/* ---------- слайдеры (Lumo-переменные) ---------- */
+vaadin-slider {
+  --vaadin-slider-track-height: 4px;
+  --vaadin-slider-handle-size: 14px;
+}
+
+/* нативные range-инпуты плеера — в акцентном цвете */
+input[type="range"] {
+  accent-color: var(--sw-accent);
+}
+
+/* ---------- формы ---------- */
+vaadin-text-field, vaadin-text-area, vaadin-password-field,
+vaadin-combo-box, vaadin-date-picker, vaadin-email-field, vaadin-number-field,
+vaadin-integer-field, vaadin-big-decimal-field {
+  --lumo-text-field-size: 6px;
+}
+
+vaadin-text-field input, vaadin-text-area textarea, vaadin-password-field input,
+vaadin-combo-box input, vaadin-date-picker input, vaadin-email-field input,
+vaadin-number-field input, vaadin-integer-field input {
+  color: var(--sw-text);
+}
+
+.sw-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  background: var(--sw-card);
+  border: 1px solid var(--sw-border);
+  border-radius: var(--sw-radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+/* ---------- таблица треков ---------- */
+vaadin-grid {
+  background: transparent;
+  border: 1px solid var(--sw-border);
+  border-radius: var(--sw-radius);
+  overflow: hidden;
+}
+
+vaadin-grid-cell-content {
+  background: transparent;
+  color: var(--sw-text);
+}
+
+vaadin-grid-body-row::after {
+  background: var(--sw-border) !important;
+}
+
+vaadin-grid-cell-content vaadin-button {
+  font-size: 13px;
+}
+
+/* ---------- диалоги ---------- */
+vaadin-dialog::part(overlay) {
+  background: var(--sw-bg-soft);
+  border: 1px solid var(--sw-border);
+  border-radius: var(--sw-radius);
+  color: var(--sw-text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+vaadin-dialog::part(header), vaadin-dialog::part(footer), vaadin-dialog::part(content) {
+  background: transparent;
+}
+
+/* ---------- уведомления ---------- */
+vaadin-notification-card {
+  background: var(--sw-card-hover);
+  border: 1px solid var(--sw-border);
+  border-radius: var(--sw-radius-small);
+  color: var(--sw-text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- вкладки ---------- */
+vaadin-tabs-sheet::part(tabs),
+vaadin-tabs {
+  background: transparent;
+}
+
+/* ---------- загрузка файлов ---------- */
+.sw-upload-field {
+  gap: 4px;
+}
+
+.sw-upload-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sw-text);
+}
+
+.sw-upload-status {
+  font-size: 12px;
+  color: var(--sw-text-secondary);
+  min-height: 16px;
+}
+
+vaadin-upload {
+  width: 100%;
+}
+
+vaadin-upload::part(drop-allowed) {
+  border-color: var(--sw-accent);
+}
+
+/* ---------- страницы входа/регистрации ---------- */
+.sw-auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(1000px 500px at 15% -10%, rgba(30, 215, 96, 0.14), transparent 60%),
+    radial-gradient(800px 400px at 110% 110%, rgba(88, 81, 255, 0.12), transparent 60%),
+    var(--sw-bg);
+}
+
+.sw-auth-card {
+  width: 380px;
+  background: var(--sw-card);
+  border: 1px solid var(--sw-border);
+  border-radius: 16px;
+  padding: 32px 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sw-auth-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--sw-text);
+  margin-bottom: 6px;
+}
+
+.sw-auth-hint {
+  text-align: center;
+  font-size: 14px;
+  color: var(--sw-text-secondary);
+}
+
+/* ---------- герой-блок на главной ---------- */
+.sw-hero {
+  border-radius: 16px;
+  padding: 34px 30px;
+  margin-bottom: 8px;
+  background:
+    radial-gradient(700px 260px at 85% 10%, rgba(30, 215, 96, 0.22), transparent 65%),
+    linear-gradient(135deg, #1d2b22 0%, #16161d 55%, #191322 100%);
+  border: 1px solid var(--sw-border);
+}
+
+.sw-hero-title {
+  font-size: 34px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.sw-hero-subtitle {
+  color: var(--sw-text-secondary);
+  font-size: 15px;
+  margin: 0;
+}
+
+/* ---------- шапка альбома/плейлиста/исполнителя ---------- */
+.sw-detail-header {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  padding: 24px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(30, 215, 96, 0.10) 0%, var(--sw-bg-soft) 90%);
+  border: 1px solid var(--sw-border);
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.sw-detail-cover {
+  width: 190px;
+  height: 190px;
+  border-radius: var(--sw-radius);
+  object-fit: cover;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  background: #26262e;
+}
+
+.sw-detail-cover-placeholder {
+  width: 190px;
+  height: 190px;
+  border-radius: var(--sw-radius);
+  background: #26262e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64px;
+  color: var(--sw-text-secondary);
+}
+
+.sw-detail-kind {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sw-text-secondary);
+}
+
+.sw-detail-title {
+  font-size: 34px;
+  font-weight: 800;
+  margin: 6px 0 8px;
+}
+
+/* ---------- пустые состояния ---------- */
+.sw-empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--sw-text-secondary);
+  background: var(--sw-card);
+  border: 1px dashed var(--sw-border);
+  border-radius: var(--sw-radius);
+}
+
+/* ---------- пагинация ---------- */
+.sw-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 0;
+  color: var(--sw-text-secondary);
+  font-size: 14px;
+}
