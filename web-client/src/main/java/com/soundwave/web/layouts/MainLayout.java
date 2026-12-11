@@ -3,8 +3,12 @@ package com.soundwave.web.layouts;
 import com.soundwave.web.api.dto.ApiDtos.UserDto;
 import com.soundwave.web.components.PlayerBar;
 import com.soundwave.web.security.WebAuthService;
+import com.soundwave.web.views.AlbumsView;
+import com.soundwave.web.views.ArtistsView;
+import com.soundwave.web.views.HistoryView;
 import com.soundwave.web.views.HomeView;
 import com.soundwave.web.views.LoginView;
+import com.soundwave.web.views.TracksView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -51,6 +55,10 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
         logo.add(mark, new Span("SoundWave"));
         bar.add(logo);
 
+        bar.add(navLink("Треки", TracksView.class));
+        bar.add(navLink("Альбомы", AlbumsView.class));
+        bar.add(navLink("Исполнители", ArtistsView.class));
+        bar.add(navLink("История", HistoryView.class));
 
         UserDto user = authService.getUser();
         HorizontalLayout userArea = new HorizontalLayout();
