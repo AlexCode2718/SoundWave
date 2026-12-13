@@ -43,6 +43,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         // Публичный каталог (только GET)
                         .requestMatchers(HttpMethod.GET, "/api/v1/artists/**", "/api/v1/albums/**", "/api/v1/tracks/**").permitAll()
+                        // Загруженные файлы (обложки, аудио) отдаются публично
+                        .requestMatchers(HttpMethod.GET, "/api/v1/files/**").permitAll()
+                        // Локальные обложки альбомов из сида
+                        .requestMatchers(HttpMethod.GET, "/covers/**").permitAll()
                         // Админирование каталога (точные матчеры, чтобы не перехватывать /play и /reviews)
                         .requestMatchers(HttpMethod.POST, "/api/v1/artists", "/api/v1/albums", "/api/v1/tracks").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/artists/*", "/api/v1/albums/*", "/api/v1/tracks/*").hasRole("ADMIN")
@@ -50,6 +54,8 @@ public class SecurityConfig {
                         // Админирование пользователей
                         .requestMatchers("/api/v1/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/users/*/role").hasRole("ADMIN")
+                        // Загрузка файлов — любому аутентифицированному пользователю
+                        .requestMatchers(HttpMethod.POST, "/api/v1/files/upload").authenticated()
                         // Всё остальное — только аутентифицированным
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex

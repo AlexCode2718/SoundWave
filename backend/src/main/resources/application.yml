@@ -22,11 +22,20 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 64MB
+      max-request-size: 72MB
 
 app:
   security:
     jwt-secret: ${JWT_SECRET:soundwave-dev-secret-key-change-me-1234567890abcdef}
     jwt-expiration-hours: ${JWT_EXPIRATION_HOURS:24}
+  upload:
+    dir: ${UPLOAD_DIR:uploads}
+    public-path: /api/v1/files
+    max-audio-size: ${UPLOAD_MAX_AUDIO_SIZE:52428800}
+    max-image-size: ${UPLOAD_MAX_IMAGE_SIZE:5242880}
 
 springdoc:
   swagger-ui:

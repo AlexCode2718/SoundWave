@@ -44,7 +44,7 @@ public class Track {
     @Column(name = "genre", nullable = false, length = 50)
     private Genre genre = Genre.OTHER;
 
-    @Column(name = "duration_seconds", nullable = false)
+    @Column(name = "duration_seconds")
     private Integer durationSeconds;
 
     @Column(name = "audio_url", nullable = false, length = 500)

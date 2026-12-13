@@ -19,7 +19,6 @@ public record TrackRequest(
 
         Genre genre,
 
-        @NotNull
         @Positive
         Integer durationSeconds,
 
