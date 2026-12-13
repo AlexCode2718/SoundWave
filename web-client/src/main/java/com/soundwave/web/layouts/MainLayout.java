@@ -3,11 +3,14 @@ package com.soundwave.web.layouts;
 import com.soundwave.web.api.dto.ApiDtos.UserDto;
 import com.soundwave.web.components.PlayerBar;
 import com.soundwave.web.security.WebAuthService;
+import com.soundwave.web.views.AdminView;
 import com.soundwave.web.views.AlbumsView;
 import com.soundwave.web.views.ArtistsView;
 import com.soundwave.web.views.HistoryView;
 import com.soundwave.web.views.HomeView;
 import com.soundwave.web.views.LoginView;
+import com.soundwave.web.views.PlaylistsView;
+import com.soundwave.web.views.ProfileView;
 import com.soundwave.web.views.TracksView;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
@@ -58,6 +61,7 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
         bar.add(navLink("Треки", TracksView.class));
         bar.add(navLink("Альбомы", AlbumsView.class));
         bar.add(navLink("Исполнители", ArtistsView.class));
+        bar.add(navLink("Плейлисты", PlaylistsView.class));
         bar.add(navLink("История", HistoryView.class));
 
         UserDto user = authService.getUser();
@@ -68,6 +72,19 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
         userArea.setPadding(false);
 
         if (user != null) {
+            if ("ADMIN".equals(user.role())) {
+                RouterLink adminLink = navLink("Админ", AdminView.class);
+                userArea.add(adminLink);
+                Span badge = new Span("ADMIN");
+                badge.addClassName("sw-role-badge");
+                userArea.add(badge);
+            }
+            String name = user.displayName() != null && !user.displayName().isBlank()
+                    ? user.displayName()
+                    : user.username();
+            RouterLink profileLink = new RouterLink(name, ProfileView.class);
+            profileLink.addClassName("sw-username");
+            userArea.add(profileLink);
             userArea.add(new Button("Выйти", event -> {
                 authService.logout();
                 UI.getCurrent().navigate(LoginView.class);

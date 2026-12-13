@@ -109,4 +109,7 @@ public final class ApiDtos {
     public record HistoryItemDto(Long id, OffsetDateTime listenedAt, Long trackId, String title,
                                  AlbumSummaryDto album, ArtistSummaryDto artist) {
     }
+
+    public record FileUploadDto(String url, String kind) {
+    }
 }

@@ -9,6 +9,7 @@ import com.soundwave.web.api.dto.ApiDtos.ArtistDetailDto;
 import com.soundwave.web.api.dto.ApiDtos.ArtistDto;
 import com.soundwave.web.api.dto.ApiDtos.ArtistRequest;
 import com.soundwave.web.api.dto.ApiDtos.AuthResponse;
+import com.soundwave.web.api.dto.ApiDtos.FileUploadDto;
 import com.soundwave.web.api.dto.ApiDtos.HistoryItemDto;
 import com.soundwave.web.api.dto.ApiDtos.LoginRequest;
 import com.soundwave.web.api.dto.ApiDtos.PageDto;
@@ -26,14 +27,18 @@ import com.soundwave.web.api.dto.ApiDtos.UserDto;
 import com.soundwave.web.api.dto.ApiDtos.UserPublicDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.web.util.UriBuilder;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -79,9 +84,44 @@ public class ApiClient {
         return url.startsWith("/") ? base + url : base + "/" + url;
     }
 
-    /** Разрешает URL аудиофайла трека для воспроизведения. */
+    /**
+     * Разрешает URL аудиофайла трека для воспроизведения в браузере.
+     *
+     * Внешние ссылки пропускаются через прокси backend'а
+     * ({@code /api/v1/files/proxy}): элемент {@code <audio>} стримит чужие
+     * файлы через собственный сетевой стек, и на некоторых сетях это зависит
+     * от конкретного соединения — часть треков «запускается», часть зависает
+     * на загрузке (desktop-плеер, использующий другой HTTP-стек, при этом
+     * играет все). Файлы, загруженные на сервер, отдаются как раньше.
+     */
     public String resolveAudioUrl(String url) {
+        if (url == null || url.isBlank()) {
+            return url;
+        }
+        // Проксируем только изначально внешние ссылки: файлы, загруженные на
+        // backend, отдаются напрямую (их адрес и так локальный)
+        if (url.startsWith("http://") || url.startsWith("https://")) {
+            String base = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+            return base + "/api/v1/files/proxy?url=" + URLEncoder.encode(url, StandardCharsets.UTF_8);
+        }
         return resolveMediaUrl(url);
+    }
+
+    /** Загружает файл (аудио или изображение) на backend; возвращает публичный URL. */
+    public FileUploadDto uploadFile(byte[] content, String filename, String contentType) {
+        return call(() -> {
+            MultipartBodyBuilder bodyBuilder = new MultipartBodyBuilder();
+            bodyBuilder.part("file", new ByteArrayResource(content))
+                    .filename(filename)
+                    .contentType(MediaType.parseMediaType(contentType));
+            ResponseEntity<FileUploadDto> response = restClient.post()
+                    .uri("/api/v1/files/upload")
+                    .contentType(MediaType.MULTIPART_FORM_DATA)
+                    .body(bodyBuilder.build())
+                    .retrieve()
+                    .toEntity(FileUploadDto.class);
+            return response.getBody();
+        });
     }
 
     // --- Аутентификация и пользователи ---
